@@ -2,6 +2,8 @@ from . import OmniHostTestCase
 
 
 class TestCreatingServer(OmniHostTestCase):
+    def setUp(self):
+        super().setUp()
 
     def test_should_create_server_with_name_given(self):
         server_info = self._server_management.create_server("My Server Name")

@@ -1,12 +1,13 @@
 import os
-
 import rodi
 import uvicorn
 import importlib
 import blacksheep
 from typing import Type
 from blacksheep.server.controllers import Controller
-from ._database import ServerRepository
+from ._database import ServerRepository, AccountRepository
+from ._controllers import OmniHostAuthHandler
+
 
 def _controller_import_helper(controllers_package_import_name: str) -> list[Type]:
     """
@@ -29,9 +30,16 @@ def _controller_import_helper(controllers_package_import_name: str) -> list[Type
 
 def run_server(host: str, port: int) -> None:
     application = blacksheep.Application()
+
     application.use_controllers()
     # TODO Decide if this should fork to not mess with import state
     application.register_controllers(_controller_import_helper("._controllers"))
     container: rodi.Container = application.services
+    container.add_singleton(AccountRepository, AccountRepository)
     container.add_singleton(ServerRepository, ServerRepository)
+
+    # Authentication handler has to be in the dependency injection container for everything to work
+    container.add_singleton(OmniHostAuthHandler, OmniHostAuthHandler)
+    authentication_strategy = application.use_authentication()
+    authentication_strategy.add(OmniHostAuthHandler)
     uvicorn.run(application, host=host, port=port)
