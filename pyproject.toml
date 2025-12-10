@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools >= 80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project]
+name = "requiem_omnihost"
+version = "1.0.0"
+dependencies = [
+    "httpx",
+    "blacksheep",
+    "uvicorn",
+    "requiem_testing@git+https://github.com/RequiemWorld/requiem_testing.git@1.0.0"
+]
+[project.scripts]
+omnihost = "omnihost.__main__:main"
